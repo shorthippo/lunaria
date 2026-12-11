@@ -43,7 +43,7 @@ export default function SignupPage() {
     try {
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(result.user, { displayName: name });
-      router.push("/");
+      router.push("/dashboard");
     } catch (err) {
       setError(getError(err.code));
     }
