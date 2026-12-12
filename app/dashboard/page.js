@@ -15,10 +15,10 @@ const pages = [
     href: "/calendar",
   },
   {
-    title: "My Profile",
-    description: "Manage your personal information.",
-    icon: "👤",
-    href: "/profile",
+    title: "Settings",
+    description: "Manage your profile, reminders and theme.",
+    icon: "⚙️",
+    href: "/settings",
   },
 ];
 
