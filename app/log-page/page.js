@@ -1,6 +1,6 @@
 
 import DailyLogForm from "../../components/DailyLogForm";
-import { auth, db } from "@/app/_utils/firebase";
+
 export default function DailyLogPage() {
   return (
     <main className="min-h-screen bg-[#FFEAF4] pb-12">
