@@ -14,6 +14,7 @@ import {
 import { auth } from "@/app/_utils/firebase";
 import ThemeToggle from "@/components/ThemeToggle";
 import ReminderCard from "@/components/ReminderCard";
+import MedicationReminders from "@/components/MedicationReminders";
 
 const sectionStyle = "mt-6 rounded-2xl bg-white p-6 shadow-sm";
 
@@ -379,6 +380,19 @@ export default function SettingsPage() {
                   className="h-3 w-3 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/medication:rotate-225"
                 />
               </summary>
+
+              {loading ? (
+                <p className="mt-4">Loading...</p>
+              ) : user ? (
+                <MedicationReminders key={user.uid} userId={user.uid} />
+              ) : (
+                <Link
+                  href="/login"
+                  className="mt-4 block font-semibold underline"
+                >
+                  Log in to manage your reminders
+                </Link>
+              )}
             </details>
           </div>
         </details>
