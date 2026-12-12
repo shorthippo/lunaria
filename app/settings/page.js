@@ -5,6 +5,22 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/app/_utils/firebase";
+import ThemeToggle from "@/components/ThemeToggle";
+
+const sectionStyle = "mt-6 rounded-2xl bg-white p-6 shadow-sm";
+
+const headingStyle = "text-2xl font-bold text-[#2A0033]";
+
+const labelStyle = "mb-2 block font-semibold text-[#530066]";
+
+const inputStyle =
+  "w-full rounded-xl border border-[#9A4C95] bg-[#FFEAF4] p-3 text-[#2A0033]";
+
+const reminderStyle =
+  "rounded-xl bg-[#FFEAF4] p-4 text-[#530066]";
+
+const buttonStyle =
+  "cursor-pointer rounded-xl bg-[#530066] px-5 py-3 font-semibold text-white hover:bg-[#2A0033]";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -12,38 +28,12 @@ export default function SettingsPage() {
   const [user, setUser] = useState(null);
   const [editProfile, setEditProfile] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
   const [error, setError] = useState("");
 
-  const sectionStyle = `mt-6 rounded-2xl p-6 shadow-sm ${
-    darkMode ? "bg-[#530066]" : "bg-white"
-  }`;
-
-  const headingStyle = `text-2xl font-bold ${
-    darkMode ? "text-[#FFEAF4]" : "text-[#2A0033]"
-  }`;
-
-  const labelStyle = `mb-2 block font-semibold ${
-    darkMode ? "text-[#FFEAF4]" : "text-[#530066]"
-  }`;
-
-  const inputStyle = `w-full rounded-xl border border-[#9A4C95] p-3 ${
-    darkMode
-      ? "bg-[#2A0033] text-[#FFEAF4]"
-      : "bg-[#FFEAF4] text-[#2A0033]"
-  }`;
-
-  const reminderStyle = `rounded-xl p-4 ${
-    darkMode
-      ? "bg-[#2A0033] text-[#FFEAF4]"
-      : "bg-[#FFEAF4] text-[#530066]"
-  }`;
-
-  const buttonStyle = `cursor-pointer rounded-xl px-5 py-3 font-semibold ${
-    darkMode
-      ? "bg-[#FFB3C6] text-[#2A0033] hover:bg-[#FFEAF4]"
-      : "bg-[#530066] text-white hover:bg-[#2A0033]"
-  }`;
+  const [darkMode, setDarkMode] = useState(() => {
+    return typeof document !== "undefined" &&
+      document.documentElement.dataset.theme === "dark";
+  });
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -53,6 +43,19 @@ export default function SettingsPage() {
 
     return unsubscribe;
   }, []);
+
+  function changeTheme(darkMode) {
+    const theme = darkMode ? "dark" : "light";
+
+    setDarkMode(darkMode);
+    document.documentElement.dataset.theme = theme;
+
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      setError("Unable to save your theme preference.");
+    }
+  }
 
   function getInitials(name) {
     if (!name) return "";
@@ -80,11 +83,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <main
-      className={`min-h-screen pb-12 transition-colors duration-300 ${
-        darkMode ? "bg-[#2A0033]" : "bg-[#FFEAF4]"
-      }`}
-    >
+    <main className="min-h-screen bg-[#FFEAF4] pb-12">
       <header
         className="px-6 py-12 text-white"
         style={{
@@ -112,9 +111,7 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-4xl px-6 pt-8">
         <Link
           href="/dashboard"
-          className={`font-semibold hover:underline ${
-            darkMode ? "text-[#FFB3C6]" : "text-[#530066]"
-          }`}
+          className="font-semibold text-[#530066] hover:underline"
         >
           ← Back to Dashboard
         </Link>
@@ -129,30 +126,16 @@ export default function SettingsPage() {
           ) : user ? (
             <>
               <div className="flex flex-wrap items-center gap-4">
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold ${
-                    darkMode
-                      ? "bg-[#FFB3C6] text-[#2A0033]"
-                      : "bg-[#530066] text-[#FFEAF4]"
-                  }`}
-                >
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#530066] text-2xl font-bold text-white">
                   {getInitials(user.displayName)}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3
-                    className={`wrap-break-word text-xl font-bold ${
-                      darkMode ? "text-[#FFEAF4]" : "text-[#2A0033]"
-                    }`}
-                  >
+                  <h3 className="wrap-break-word text-xl font-bold text-[#2A0033]">
                     {user.displayName}
                   </h3>
 
-                  <p
-                    className={`break-all text-sm ${
-                      darkMode ? "text-[#FFB3C6]" : "text-[#9A4C95]"
-                    }`}
-                  >
+                  <p className="break-all text-sm text-[#9A4C95]">
                     {user.email}
                   </p>
                 </div>
@@ -274,45 +257,19 @@ export default function SettingsPage() {
         >
           <h2 className={headingStyle}>Theme</h2>
 
-          <div className="flex items-center gap-3">
-            <span
-              className={`font-semibold ${
-                darkMode ? "text-[#FFEAF4]" : "text-[#530066]"
-              }`}
-            >
-              {darkMode ? "Dark" : "Light"}
-            </span>
-
-            <button
-              type="button"
-              role="switch"
-              aria-label="Dark mode"
-              aria-checked={darkMode}
-              onClick={() => setDarkMode(!darkMode)}
-              className={`flex h-8 w-16 cursor-pointer items-center rounded-full p-1 transition-colors duration-300 ${
-                darkMode ? "bg-[#FFB3C6]" : "bg-[#9A4C95]"
-              }`}
-            >
-              <span
-                className={`h-6 w-6 rounded-full shadow-sm transition-transform duration-300 ${
-                  darkMode
-                    ? "translate-x-8 bg-[#2A0033]"
-                    : "translate-x-0 bg-white"
-                }`}
-              />
-            </button>
-          </div>
+          {!loading && (
+            <ThemeToggle
+              darkMode={darkMode}
+              setDarkMode={changeTheme}
+            />
+          )}
         </section>
 
         {user && (
           <button
             type="button"
             onClick={handleSignOut}
-            className={`mt-6 w-full cursor-pointer rounded-2xl border-2 py-4 font-semibold transition-colors ${
-              darkMode
-                ? "border-[#FFB3C6] text-[#FFB3C6] hover:bg-[#530066]"
-                : "border-[#530066] text-[#530066] hover:bg-[#FFB3C6]"
-            }`}
+            className="mt-6 w-full cursor-pointer rounded-2xl border-2 border-[#530066] py-4 font-semibold text-[#530066] transition-colors hover:bg-[#FFB3C6]"
           >
             Sign Out
           </button>

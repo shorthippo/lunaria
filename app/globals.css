@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FFEAF4;
+  --foreground: #2A0033;
 }
 
 @theme inline {
@@ -12,15 +12,63 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --background: #2A0033;
+  --foreground: #FFEAF4;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: #530066;
+}
+
+html[data-theme="dark"] .bg-\[\#FFEAF4\] {
+  background-color: #2A0033;
+}
+
+html[data-theme="dark"] .text-\[\#2A0033\],
+html[data-theme="dark"] .text-\[\#530066\] {
+  color: #FFEAF4;
+}
+
+html[data-theme="dark"] .text-\[\#9A4C95\] {
+  color: #FFB3C6;
+}
+
+html[data-theme="dark"] .border-\[\#530066\] {
+  border-color: #FFB3C6;
+}
+
+html[data-theme="dark"] .bg-\[\#530066\].text-white {
+  background-color: #FFB3C6;
+  color: #2A0033;
+}
+
+html[data-theme="dark"] .bg-\[\#FFB3C6\] {
+  color: #2A0033;
+}
+
+html[data-theme="dark"] .bg-\[\#FFB3C6\] .text-\[\#2A0033\],
+html[data-theme="dark"] .bg-\[\#FFB3C6\] .text-\[\#530066\] {
+  color: #2A0033;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FFB3C6\]:hover {
+  background-color: #9A4C95;
+  color: #FFEAF4;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#2A0033\]:hover {
+  background-color: #FFEAF4;
+  color: #2A0033;
+}
+
+html[data-theme="dark"] .placeholder\:text-\[\#9A4C95\]::placeholder {
+  color: #FFB3C6;
 }
