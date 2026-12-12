@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/app/_utils/firebase";
 import ThemeToggle from "@/components/ThemeToggle";
+import ReminderCard from "@/components/ReminderCard";
 
 const sectionStyle = "mt-6 rounded-2xl bg-white p-6 shadow-sm";
 
@@ -355,6 +356,19 @@ export default function SettingsPage() {
                   className="h-3 w-3 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/period:rotate-225"
                 />
               </summary>
+
+              {loading ? (
+                <p className="mt-4">Loading...</p>
+              ) : user ? (
+                <ReminderCard key={user.uid} userId={user.uid} />
+              ) : (
+                <Link
+                  href="/login"
+                  className="mt-4 block font-semibold underline"
+                >
+                  Log in to manage your reminders
+                </Link>
+              )}
             </details>
 
             <details className={`${reminderStyle} group/medication`}>
