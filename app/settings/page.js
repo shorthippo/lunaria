@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import TodaysReminders from "@/components/TodaysReminders";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -47,6 +48,10 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
+    if (window.location.hash === "#reminders") {
+      document.getElementById("reminders").open = true;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setEditProfile(false);
@@ -119,6 +124,7 @@ export default function SettingsPage() {
 
     setSaving(true);
     setProfileMessage("");
+
     let nameSaved = false;
 
     try {
@@ -253,6 +259,7 @@ export default function SettingsPage() {
                     <label htmlFor="name" className={labelStyle}>
                       Name
                     </label>
+
                     <input
                       id="name"
                       name="name"
@@ -269,6 +276,7 @@ export default function SettingsPage() {
                     <label htmlFor="currentPassword" className={labelStyle}>
                       Current Password
                     </label>
+
                     <input
                       id="currentPassword"
                       name="currentPassword"
@@ -288,6 +296,7 @@ export default function SettingsPage() {
                     <label htmlFor="newPassword" className={labelStyle}>
                       New Password
                     </label>
+
                     <input
                       id="newPassword"
                       name="newPassword"
@@ -304,6 +313,7 @@ export default function SettingsPage() {
                     <label htmlFor="confirmPassword" className={labelStyle}>
                       Confirm New Password
                     </label>
+
                     <input
                       id="confirmPassword"
                       name="confirmPassword"
@@ -337,11 +347,12 @@ export default function SettingsPage() {
           )}
         </section>
 
-        <details className={`${sectionStyle} group/reminders`}>
+        <details id="reminders" className={`${sectionStyle} group/reminders`}>
           <summary
             className={`${headingStyle} flex cursor-pointer list-none items-center justify-between`}
           >
             Reminders
+
             <span
               aria-hidden="true"
               className="h-3 w-3 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/reminders:rotate-225"
@@ -349,9 +360,12 @@ export default function SettingsPage() {
           </summary>
 
           <div className="mt-6 space-y-4 border-t border-[#FFB3C6] pt-6">
+            <TodaysReminders />
+
             <details className={`${reminderStyle} group/period`}>
               <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
                 Period Reminders
+
                 <span
                   aria-hidden="true"
                   className="h-3 w-3 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/period:rotate-225"
@@ -375,6 +389,7 @@ export default function SettingsPage() {
             <details className={`${reminderStyle} group/medication`}>
               <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
                 Medication Reminders
+
                 <span
                   aria-hidden="true"
                   className="h-3 w-3 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/medication:rotate-225"

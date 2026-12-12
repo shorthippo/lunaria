@@ -110,7 +110,11 @@ export default function ReminderCard({ userId }) {
   }
 
   if (loadError) {
-    return <p className="mt-4" role="alert">{message}</p>;
+    return (
+      <p className="mt-4" role="alert">
+        {message}
+      </p>
+    );
   }
 
   return (
@@ -121,6 +125,7 @@ export default function ReminderCard({ userId }) {
       <fieldset disabled={saving} className="space-y-5">
         <label className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
           Enable Period Reminders
+
           <input
             type="checkbox"
             checked={enabled}
@@ -140,7 +145,8 @@ export default function ReminderCard({ userId }) {
               </h3>
 
               <p className="mb-4 text-sm">
-                Select when you would like to be reminded.
+                Your selections are saved. Advance reminders require
+                an expected period date.
               </p>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -190,6 +196,7 @@ export default function ReminderCard({ userId }) {
             <div>
               <label className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
                 Daily Period Reminder
+
                 <input
                   type="checkbox"
                   checked={dailyPeriodReminder}
@@ -202,7 +209,8 @@ export default function ReminderCard({ userId }) {
               </label>
 
               <p className="mt-2 text-sm">
-                Get notified which day of your period you are on.
+                Show your period day in today’s reminders after
+                logging the start date.
               </p>
             </div>
           </>

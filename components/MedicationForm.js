@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { localDate } from "@/app/_utils/reminders";
 
 const inputStyle =
   "w-full rounded-xl border border-[#9A4C95] bg-white p-3 text-[#2A0033]";
@@ -139,7 +140,12 @@ export default function MedicationForm({
       medication: medication.trim(),
       enabled: reminder.enabled ?? true,
       schedule,
-      startDate: schedule === "Specific Date" ? startDate : "",
+      startDate:
+        schedule === "Specific Date"
+          ? startDate
+          : reminder.schedule === schedule && reminder.startDate
+            ? reminder.startDate
+            : localDate(),
       notificationTimes: [...notificationTimes].sort(),
       daysBefore: schedule === "Menstrual Cycle" ? daysBefore : [],
       daysDuring: schedule === "Menstrual Cycle" ? daysDuring : [],
@@ -228,6 +234,11 @@ export default function MedicationForm({
           </div>
         ) : (
           <div className="space-y-4">
+            <p className="text-sm">
+              During and after use your Daily Log. Days before need an
+              expected date and are saved only.
+            </p>
+
             {displayDays("Days Before", days, daysBefore, setDaysBefore)}
             {displayDays("Days During", days, daysDuring, setDaysDuring)}
             {displayDays("Days After", days, daysAfter, setDaysAfter)}
@@ -283,7 +294,9 @@ export default function MedicationForm({
             onChange={(event) => setRepeat(event.target.value)}
             className={inputStyle}
           >
-            <option>Never</option>
+            <option value="Never">
+              {schedule === "Menstrual Cycle" ? "One Cycle" : "Once"}
+            </option>
 
             {schedule === "Specific Date" ? (
               <>
@@ -415,6 +428,7 @@ export default function MedicationForm({
         <details className="group/options">
           <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-[#530066]">
             More Options
+
             <span
               aria-hidden="true"
               className="h-3 w-3 rotate-45 border-r-2 border-b-2 transition-transform duration-200 group-open/options:rotate-225"
