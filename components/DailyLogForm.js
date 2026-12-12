@@ -34,6 +34,7 @@ const symptomsList = [
 
 const flowOptions = [
   "None",
+  "Spotting",
   "Light",
   "Medium",
   "Heavy",
@@ -42,17 +43,25 @@ const flowOptions = [
 export default function DailyLogForm() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+
   const [date, setDate] = useState("");
   const [mood, setMood] = useState("");
   const [flow, setFlow] = useState("None");
+
+  const [isOnPeriod, setIsOnPeriod] = useState(null);
+  const [periodStart, setPeriodStart] = useState(false);
+  const [periodEnd, setPeriodEnd] = useState(false);
+
   const [symptoms, setSymptoms] = useState([]);
   const [medication, setMedication] = useState("");
   const [notes, setNotes] = useState("");
+
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [loadingLog, setLoadingLog] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [existingLog, setExistingLog] = useState(false);
+
 
   useEffect(() => {
     const today = new Date();
@@ -61,12 +70,14 @@ export default function DailyLogForm() {
     const month = String(
       today.getMonth() + 1
     ).padStart(2, "0");
+
     const day = String(
       today.getDate()
     ).padStart(2, "0");
 
     setDate(`${year}-${month}-${day}`);
   }, []);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
@@ -85,6 +96,9 @@ export default function DailyLogForm() {
 
     setMood("");
     setFlow("None");
+    setIsOnPeriod(null);
+    setPeriodStart(false);
+    setPeriodEnd(false);
     setSymptoms([]);
     setMedication("");
     setNotes("");
@@ -118,6 +132,17 @@ export default function DailyLogForm() {
 
           setMood(data.mood || "");
           setFlow(data.flow || "None");
+
+          setIsOnPeriod(
+            data.isOnPeriod ??
+              (data.flow && data.flow !== "None"
+                ? true
+                : null)
+          );
+
+          setPeriodStart(data.periodStart === true);
+          setPeriodEnd(data.periodEnd === true);
+
           setSymptoms(data.symptoms || []);
           setMedication(data.medication || "");
           setNotes(data.notes || "");
@@ -125,8 +150,13 @@ export default function DailyLogForm() {
         }
       } catch (error) {
         if (active) {
-          console.error("Error loading daily log:", error);
+          console.error(
+            "Error loading daily log:",
+            error
+          );
+
           setLoadError(true);
+
           setMessage(
             "Unable to load your daily log. Please refresh and try again."
           );
@@ -145,23 +175,65 @@ export default function DailyLogForm() {
     };
   }, [user, date]);
 
+  function selectPeriod(value) {
+    setIsOnPeriod(value);
+
+    if (!value) {
+      setPeriodStart(false);
+      setPeriodEnd(false);
+      setFlow("None");
+    }
+  }
+
+  function selectFlow(value) {
+    setFlow(value);
+
+    if (
+      value === "Light" ||
+      value === "Medium" ||
+      value === "Heavy"
+    ) {
+      setIsOnPeriod(true);
+    }
+
+    if (
+      value === "Spotting" &&
+      isOnPeriod === false
+    ) {
+      setIsOnPeriod(null);
+    }
+  }
+
   function toggleSymptom(symptom) {
     setSymptoms((previous) =>
       previous.includes(symptom)
-        ? previous.filter((item) => item !== symptom)
+        ? previous.filter(
+            (item) => item !== symptom
+          )
         : [...previous, symptom]
     );
   }
 
+  // Save or update daily log
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (authLoading || loadingLog || saving || loadError) {
+    if (
+      authLoading ||
+      loadingLog ||
+      saving ||
+      loadError
+    ) {
       return;
     }
 
-    if (!user || auth.currentUser?.uid !== user.uid) {
-      setMessage("Please sign in to save your daily log.");
+    if (
+      !user ||
+      auth.currentUser?.uid !== user.uid
+    ) {
+      setMessage(
+        "Please sign in to save your daily log."
+      );
       return;
     }
 
@@ -186,9 +258,19 @@ export default function DailyLogForm() {
         date,
         mood,
         flow,
+
+        isOnPeriod,
+
+        periodStart:
+          isOnPeriod === true && periodStart,
+
+        periodEnd:
+          isOnPeriod === true && periodEnd,
+
         symptoms,
         medication: medication.trim(),
         notes: notes.trim(),
+
         updatedAt: serverTimestamp(),
       };
 
@@ -196,7 +278,9 @@ export default function DailyLogForm() {
         logData.createdAt = serverTimestamp();
       }
 
-      await setDoc(logRef, logData, { merge: true });
+      await setDoc(logRef, logData, {
+        merge: true,
+      });
 
       if (auth.currentUser?.uid === user.uid) {
         setMessage(
@@ -208,7 +292,10 @@ export default function DailyLogForm() {
         setExistingLog(true);
       }
     } catch (error) {
-      console.error("Error saving daily log:", error);
+      console.error(
+        "Error saving daily log:",
+        error
+      );
 
       setMessage(
         "Unable to save your daily log. Please try again."
@@ -234,7 +321,8 @@ export default function DailyLogForm() {
         </h2>
 
         <p className="mb-4 text-[#9A4C95]">
-          Please sign in to access your personal daily log.
+          Please sign in to access your personal
+          daily log.
         </p>
 
         <a
@@ -268,7 +356,9 @@ export default function DailyLogForm() {
             id="log-date"
             type="date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) =>
+              setDate(e.target.value)
+            }
             required
             className="w-full rounded-xl border border-[#9A4C95] bg-[#FFEAF4] p-3 text-[#2A0033] focus:outline-none focus:ring-2 focus:ring-[#9A4C95]"
           />
@@ -281,8 +371,8 @@ export default function DailyLogForm() {
 
           {existingLog && !loadingLog && (
             <p className="mt-3 text-sm text-[#9A4C95]">
-              You already have a log for this date.
-              You can update it below.
+              You already have a log for this
+              date. You can update it below.
             </p>
           )}
         </section>
@@ -291,14 +381,135 @@ export default function DailyLogForm() {
           disabled={loadingLog || loadError}
           className="space-y-6"
         >
-          {/* Mood Tracker */}
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <h2 className="mb-2 text-lg font-semibold text-[#530066]">
+              Period Tracking
+            </h2>
+
+            <p className="mb-4 text-sm text-[#9A4C95]">
+              Are you on your period on this
+              date?
+            </p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                aria-pressed={
+                  isOnPeriod === true
+                }
+                onClick={() =>
+                  selectPeriod(true)
+                }
+                className={`cursor-pointer rounded-xl p-3 font-medium transition ${
+                  isOnPeriod === true
+                    ? "bg-[#530066] text-white"
+                    : "bg-[#FFEAF4] text-[#530066] hover:bg-[#FFB3C6]"
+                }`}
+              >
+                Yes
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  isOnPeriod === false
+                }
+                onClick={() =>
+                  selectPeriod(false)
+                }
+                className={`cursor-pointer rounded-xl p-3 font-medium transition ${
+                  isOnPeriod === false
+                    ? "bg-[#530066] text-white"
+                    : "bg-[#FFEAF4] text-[#530066] hover:bg-[#FFB3C6]"
+                }`}
+              >
+                No
+              </button>
+            </div>
+
+            {isOnPeriod === true && (
+              <div className="mt-5 space-y-3 rounded-xl bg-[#FFEAF4] p-4">
+                <h3 className="font-semibold text-[#530066]">
+                  Period Details
+                </h3>
+
+                <label className="flex cursor-pointer items-center gap-3 text-[#530066]">
+                  <input
+                    type="checkbox"
+                    checked={periodStart}
+                    onChange={(e) =>
+                      setPeriodStart(
+                        e.target.checked
+                      )
+                    }
+                    className="h-5 w-5 accent-[#530066]"
+                  />
+
+                  <span>
+                    My period started on this
+                    date
+                  </span>
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-3 text-[#530066]">
+                  <input
+                    type="checkbox"
+                    checked={periodEnd}
+                    onChange={(e) =>
+                      setPeriodEnd(
+                        e.target.checked
+                      )
+                    }
+                    className="h-5 w-5 accent-[#530066]"
+                  />
+                  <span>
+                    This is the last day of my
+                    period
+                  </span>
+                </label>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <h2 className="mb-2 text-lg font-semibold text-[#530066]">
+              Period Flow
+            </h2>
+
+            <p className="mb-4 text-sm text-[#9A4C95]">
+              Track your menstrual flow for
+              today.
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {flowOptions.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={flow === item}
+                  onClick={() =>
+                    selectFlow(item)
+                  }
+                  className={`cursor-pointer rounded-xl p-3 font-medium transition ${
+                    flow === item
+                      ? "bg-[#530066] text-white"
+                      : "bg-[#FFEAF4] text-[#530066] hover:bg-[#FFB3C6]"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </section>
+
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="mb-2 text-lg font-semibold text-[#530066]">
               How are you feeling today?
             </h2>
 
             <p className="mb-4 text-sm text-[#9A4C95]">
-              Select the mood that best describes your day.
+              Select the mood that best
+              describes your day.
             </p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -306,8 +517,12 @@ export default function DailyLogForm() {
                 <button
                   key={item.name}
                   type="button"
-                  aria-pressed={mood === item.name}
-                  onClick={() => setMood(item.name)}
+                  aria-pressed={
+                    mood === item.name
+                  }
+                  onClick={() =>
+                    setMood(item.name)
+                  }
                   className={`cursor-pointer rounded-xl p-4 transition ${
                     mood === item.name
                       ? "bg-[#FFB3C6] ring-2 ring-[#9A4C95]"
@@ -326,41 +541,15 @@ export default function DailyLogForm() {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-2 text-lg font-semibold text-[#530066]">
-              Period Flow
-            </h2>
-
-            <p className="mb-4 text-sm text-[#9A4C95]">
-              Track your menstrual flow for today.
-            </p>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {flowOptions.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={flow === item}
-                  onClick={() => setFlow(item)}
-                  className={`cursor-pointer rounded-xl p-3 font-medium transition ${
-                    flow === item
-                      ? "bg-[#530066] text-white"
-                      : "bg-[#FFEAF4] text-[#530066] hover:bg-[#FFB3C6]"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </section>
-
+          {/* Symptoms */}
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="mb-2 text-lg font-semibold text-[#530066]">
               Symptoms
             </h2>
 
             <p className="mb-4 text-sm text-[#9A4C95]">
-              Select all symptoms that apply to you today.
+              Select all symptoms that apply
+              to you today.
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -368,15 +557,22 @@ export default function DailyLogForm() {
                 <button
                   key={symptom}
                   type="button"
-                  aria-pressed={symptoms.includes(symptom)}
-                  onClick={() => toggleSymptom(symptom)}
+                  aria-pressed={symptoms.includes(
+                    symptom
+                  )}
+                  onClick={() =>
+                    toggleSymptom(symptom)
+                  }
                   className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition ${
                     symptoms.includes(symptom)
                       ? "bg-[#530066] text-white"
                       : "bg-[#FFEAF4] text-[#530066] hover:bg-[#FFB3C6]"
                   }`}
                 >
-                  {symptoms.includes(symptom) ? "✓ " : ""}
+                  {symptoms.includes(symptom)
+                    ? "✓ "
+                    : ""}
+
                   {symptom}
                 </button>
               ))}
@@ -384,7 +580,8 @@ export default function DailyLogForm() {
 
             {symptoms.length > 0 && (
               <p className="mt-4 text-sm text-[#9A4C95]">
-                {symptoms.length} symptom(s) selected
+                {symptoms.length} symptom(s)
+                selected
               </p>
             )}
           </section>
@@ -398,14 +595,17 @@ export default function DailyLogForm() {
             </label>
 
             <p className="mb-4 text-sm text-[#9A4C95]">
-              Record any medications you have taken today.
+              Record any medications you have
+              taken today.
             </p>
 
             <input
               id="medication"
               type="text"
               value={medication}
-              onChange={(e) => setMedication(e.target.value)}
+              onChange={(e) =>
+                setMedication(e.target.value)
+              }
               placeholder="Enter medications taken today..."
               className="w-full rounded-xl border border-[#9A4C95] bg-[#FFEAF4] p-3 text-[#2A0033] placeholder:text-[#9A4C95] focus:outline-none focus:ring-2 focus:ring-[#9A4C95]"
             />
@@ -420,13 +620,16 @@ export default function DailyLogForm() {
             </label>
 
             <p className="mb-4 text-sm text-[#9A4C95]">
-              Take a moment to reflect on your day.
+              Take a moment to reflect on your
+              day.
             </p>
 
             <textarea
               id="notes"
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) =>
+                setNotes(e.target.value)
+              }
               placeholder="Write about how you are feeling..."
               rows={4}
               className="w-full resize-none rounded-xl border border-[#9A4C95] bg-[#FFEAF4] p-3 text-[#2A0033] placeholder:text-[#9A4C95] focus:outline-none focus:ring-2 focus:ring-[#9A4C95]"
@@ -435,7 +638,11 @@ export default function DailyLogForm() {
 
           <button
             type="submit"
-            disabled={saving || loadingLog || loadError}
+            disabled={
+              saving ||
+              loadingLog ||
+              loadError
+            }
             className="w-full cursor-pointer rounded-xl bg-[#530066] py-4 text-lg font-semibold text-white shadow-md transition hover:bg-[#2A0033] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving
@@ -458,5 +665,3 @@ export default function DailyLogForm() {
     </form>
   );
 }
-
-
