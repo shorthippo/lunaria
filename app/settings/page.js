@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import {
+  EmailAuthProvider,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  signOut,
+  updatePassword,
+  updateProfile,
+} from "firebase/auth";
 import { auth } from "@/app/_utils/firebase";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -27,6 +34,8 @@ export default function SettingsPage() {
 
   const [user, setUser] = useState(null);
   const [editProfile, setEditProfile] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -38,6 +47,8 @@ export default function SettingsPage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+      setEditProfile(false);
+      setProfileMessage("");
       setLoading(false);
     });
 
@@ -69,6 +80,83 @@ export default function SettingsPage() {
     return (
       names[0].charAt(0) + names[names.length - 1].charAt(0)
     ).toUpperCase();
+  }
+
+  async function handleSaveProfile(event) {
+    event.preventDefault();
+
+    if (saving || !user || auth.currentUser !== user) return;
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = data.get("name").trim();
+    const currentPassword = data.get("currentPassword");
+    const newPassword = data.get("newPassword");
+    const confirmPassword = data.get("confirmPassword");
+    const nameChanged = name !== user.displayName;
+
+    if (!name) {
+      return setProfileMessage("Enter your name.");
+    }
+
+    if (!currentPassword) {
+      return setProfileMessage("Enter your current password.");
+    }
+
+    if (newPassword !== confirmPassword) {
+      return setProfileMessage("The new passwords do not match.");
+    }
+
+    if (newPassword && (newPassword.length < 6 || newPassword.length > 4096)) {
+      return setProfileMessage("Use 6 to 4096 characters for your new password.");
+    }
+
+    if (!nameChanged && !newPassword) {
+      return setProfileMessage("Change your name or enter a new password first.");
+    }
+
+    setSaving(true);
+    setProfileMessage("");
+    let nameSaved = false;
+
+    try {
+      const credential = EmailAuthProvider.credential(
+        user.email,
+        currentPassword
+      );
+
+      await reauthenticateWithCredential(user, credential);
+
+      if (nameChanged) {
+        await updateProfile(user, { displayName: name });
+        nameSaved = true;
+      }
+
+      if (newPassword) {
+        await updatePassword(user, newPassword);
+      }
+
+      setEditProfile(false);
+      setProfileMessage("Changes saved.");
+    } catch (error) {
+      if (nameSaved) {
+        setProfileMessage("Name saved. Password update could not be confirmed.");
+      } else if (
+        error.code === "auth/invalid-credential" ||
+        error.code === "auth/wrong-password"
+      ) {
+        setProfileMessage("Check your current password and try again.");
+      } else if (error.code === "auth/too-many-requests") {
+        setProfileMessage("Too many attempts. Please try again later.");
+      } else {
+        setProfileMessage("Unable to confirm your changes. Please try again.");
+      }
+    } finally {
+      form.elements.currentPassword.value = "";
+      form.elements.newPassword.value = "";
+      form.elements.confirmPassword.value = "";
+      setSaving(false);
+    }
   }
 
   async function handleSignOut() {
@@ -142,7 +230,11 @@ export default function SettingsPage() {
 
                 <button
                   type="button"
-                  onClick={() => setEditProfile(!editProfile)}
+                  disabled={saving}
+                  onClick={() => {
+                    setProfileMessage("");
+                    setEditProfile(!editProfile);
+                  }}
                   aria-expanded={editProfile}
                   className={`${buttonStyle} w-full sm:w-auto`}
                 >
@@ -151,17 +243,23 @@ export default function SettingsPage() {
               </div>
 
               {editProfile && (
-                <div className="mt-6 space-y-5 border-t border-[#FFB3C6] pt-6">
+                <form
+                  onSubmit={handleSaveProfile}
+                  className="mt-6 space-y-5 border-t border-[#FFB3C6] pt-6"
+                >
                   <div>
                     <label htmlFor="name" className={labelStyle}>
                       Name
                     </label>
                     <input
                       id="name"
+                      name="name"
                       type="text"
-                      defaultValue={user.displayName}
+                      autoComplete="name"
+                      defaultValue={user.displayName || ""}
+                      required
+                      disabled={saving}
                       className={inputStyle}
-                      disabled
                     />
                   </div>
 
@@ -171,11 +269,18 @@ export default function SettingsPage() {
                     </label>
                     <input
                       id="currentPassword"
+                      name="currentPassword"
                       type="password"
+                      autoComplete="current-password"
+                      required
+                      disabled={saving}
                       className={inputStyle}
-                      disabled
                     />
                   </div>
+
+                  <p className="text-sm text-[#530066]">
+                    To change only your name, leave both new password fields blank.
+                  </p>
 
                   <div>
                     <label htmlFor="newPassword" className={labelStyle}>
@@ -183,9 +288,13 @@ export default function SettingsPage() {
                     </label>
                     <input
                       id="newPassword"
+                      name="newPassword"
                       type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={4096}
+                      disabled={saving}
                       className={inputStyle}
-                      disabled
                     />
                   </div>
 
@@ -195,21 +304,29 @@ export default function SettingsPage() {
                     </label>
                     <input
                       id="confirmPassword"
+                      name="confirmPassword"
                       type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={4096}
+                      disabled={saving}
                       className={inputStyle}
-                      disabled
                     />
                   </div>
 
                   <button
-                    type="button"
-                    disabled
+                    type="submit"
+                    disabled={saving}
                     className={`${buttonStyle} w-full disabled:cursor-default`}
                   >
-                    Save Changes
+                    {saving ? "Saving..." : "Save Changes"}
                   </button>
-                </div>
+                </form>
               )}
+
+              <p role="status" className="mt-4 text-[#530066] empty:hidden">
+                {profileMessage}
+              </p>
             </>
           ) : (
             <Link href="/login" className={`${labelStyle} underline`}>
@@ -268,6 +385,7 @@ export default function SettingsPage() {
         {user && (
           <button
             type="button"
+            disabled={saving}
             onClick={handleSignOut}
             className="mt-6 w-full cursor-pointer rounded-2xl border-2 border-[#530066] py-4 font-semibold text-[#530066] transition-colors hover:bg-[#FFB3C6]"
           >
