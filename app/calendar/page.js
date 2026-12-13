@@ -5,9 +5,9 @@ import { onAuthStateChanged } from "firebase/auth";
 import { collection, getDocs } from "firebase/firestore";
 
 export default function Calendar() {
-    const today = new Date();
-    const [currentDate, setCurrentDate] = useState(new Date());
-    const [selectedDate, setSelectedDate] = useState(today);
+    const [today, setToday] = useState(null);
+    const [currentDate, setCurrentDate] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(null);
     const [periodLogs, setPeriodLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const monthNames = [
