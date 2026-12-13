@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, CalendarDays, Settings } from "lucide-react";
+import { House, CalendarDays, Settings, NotebookPen } from "lucide-react";
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -10,6 +10,7 @@ export default function Navbar() {
     }
     const links = [
         { name: "Home", href: "/dashboard", icon: House },
+        { name: "Daily Log", href: "/log-page", icon: NotebookPen},
         { name: "Calendar", href: "/calendar", icon: CalendarDays },
         { name: "Settings", href: "/settings", icon: Settings }
     ];
