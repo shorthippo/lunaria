@@ -1,5 +1,5 @@
-
 import Link from "next/link";
+import TodaysReminders from "@/components/TodaysReminders";
 
 const pages = [
   {
@@ -15,10 +15,10 @@ const pages = [
     href: "/calendar",
   },
   {
-    title: "My Profile",
-    description: "Manage your personal information.",
-    icon: "👤",
-    href: "/profile",
+    title: "Settings",
+    description: "Manage your profile, reminders and theme.",
+    icon: "⚙️",
+    href: "/settings",
   },
 ];
 
@@ -54,8 +54,10 @@ export default function DashboardPage() {
         <p className="mb-8 mt-2 text-[#530066]">
           Take a moment to focus on yourself today.
         </p>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
 
+        <TodaysReminders dashboard />
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {pages.map((page) => (
             <Link
               key={page.href}
