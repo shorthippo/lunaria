@@ -10,31 +10,12 @@ export default function Calendar() {
     const [selectedDate, setSelectedDate] = useState(null);
     const [periodLogs, setPeriodLogs] = useState([]);
     const [loading, setLoading] = useState(true);
-    const monthNames = [
-        "January", "February", "March", "April",
-        "May", "June", "July", "August",
-        "September", "October", "November", "December"
-    ];
-    const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const calendarDays = [];
-    for (let i = 0; i < firstDay; i++) {
-        calendarDays.push("");
-    }
-    for (let i = 1; i <= daysInMonth; i++) {
-        calendarDays.push(i);
-    }
-    function formatDate(date) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-    }
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        useEffect(() => {
+    const currentDay = new Date();
+        setToday(currentDay);
+        setCurrentDate(currentDay);
+        setSelectedDate(currentDay);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
             if (!currentUser) {
                 setPeriodLogs([]);
                 setLoading(false);
@@ -62,6 +43,32 @@ export default function Calendar() {
         });
         return () => unsubscribe();
     }, []);
+        if (!today || !currentDate || !selectedDate) {
+    return <p>Loading calendar...</p>;
+    }
+    const monthNames = [
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    ];
+    const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const calendarDays = [];
+    for (let i = 0; i < firstDay; i++) {
+        calendarDays.push("");
+    }
+    for (let i = 1; i <= daysInMonth; i++) {
+        calendarDays.push(i);
+    }
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
     function previousMonth() {
         setCurrentDate(new Date(year, month - 1, 1));
     }
