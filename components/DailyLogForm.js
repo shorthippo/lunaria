@@ -214,7 +214,6 @@ export default function DailyLogForm() {
     );
   }
 
-  // Save or update daily log
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -541,7 +540,7 @@ export default function DailyLogForm() {
             </div>
           </section>
 
-          {/* Symptoms */}
+        
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="mb-2 text-lg font-semibold text-[#530066]">
               Symptoms

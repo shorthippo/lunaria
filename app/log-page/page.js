@@ -5,7 +5,7 @@ export default function DailyLogPage() {
   return (
     <main className="min-h-screen bg-[#FFEAF4] pb-12">
 
-      {/* Header */}
+      
       <header
         className="px-6 py-12 text-white"
         style={{
@@ -30,7 +30,7 @@ export default function DailyLogPage() {
         </div>
       </header>
 
-      {/* Daily Log Form */}
+      
       <div className="mx-auto max-w-3xl px-6 pt-8">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-[#2A0033]">
@@ -46,7 +46,6 @@ export default function DailyLogPage() {
         <DailyLogForm />
       </div>
 
-      {/* Footer */}
       <footer className="mt-10 text-center text-sm text-[#530066]">
         A little self-care goes a long way. ♡
       </footer>
