@@ -22,9 +22,6 @@ export default function Navbar() {
                                     : "hover:text-[#9A4C95]"
                             }`} >
                             <Icon size={24} />
-                            <span className="text-xs font-semibold">
-                                {link.name}
-                            </span>
                         </Link>
                     );
                 })}
