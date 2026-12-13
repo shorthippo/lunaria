@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useUserAuth } from "@/app/_utils/auth-context";
 import Link from "next/link";
 import TodaysReminders from "@/components/TodaysReminders";
 
@@ -23,6 +28,18 @@ const pages = [
 ];
 
 export default function DashboardPage() {
+  const { user, loading } = useUserAuth();
+const router = useRouter();
+
+useEffect(() => {
+  if (!loading && !user) {
+    router.replace("/login");
+  }
+}, [loading, user, router]);
+
+if (loading || !user) {
+  return null;
+}
   return (
     <main className="min-h-screen bg-[#FFEAF4] pb-12">
       <header
