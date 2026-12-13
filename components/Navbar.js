@@ -5,8 +5,11 @@ import { House, CalendarDays, Settings } from "lucide-react";
 
 export default function Navbar() {
     const pathname = usePathname();
+    if (pathname === "/login" || pathname === "/signup") {
+        return null;
+    }
     const links = [
-        { name: "Home", href: "/log-page", icon: House },
+        { name: "Home", href: "/dashboard", icon: House },
         { name: "Calendar", href: "/calendar", icon: CalendarDays },
         { name: "Settings", href: "/settings", icon: Settings }
     ];
